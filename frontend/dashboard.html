@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painel de atendimento · Instituto Horizonte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#eef2f4;--surface:#fff;--ink:#12263f;--text:#1c2733;--muted:#5d6b78;--line:#d5dde3;--sun:#f0b45a;
+--pos:#2f8f6b;--neu:#9aa7b3;--neg:#e0953a;--mneg:#c8453a;--sem:#d3dae0;
+--c-matricula:#1f7a74;--c-financeiro:#a8620c;--c-disciplinas:#3f5fa8;--c-outro:#5d6b78;--c-sem_analise:#d3dae0}
+@media (prefers-color-scheme:dark){:root{--bg:#0b141c;--surface:#13202b;--ink:#0a121a;--text:#e6edf2;--muted:#9aa9b6;--line:#243645;
+--pos:#49b48c;--neg:#e8a455;--mneg:#e06a5e;--sem:#3a4a58;--c-matricula:#4fb8b0;--c-financeiro:#e0a04a;--c-disciplinas:#8aa5e6;--c-outro:#9aa9b6;--c-sem_analise:#3a4a58}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:1rem/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.top{background:var(--ink);color:#f5f8fa;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;padding:.8rem 1.25rem;padding-top:calc(.8rem + env(safe-area-inset-top))}
+.brand{display:flex;align-items:center;gap:.75rem}.brand h1{font-size:1.05rem;margin:0;line-height:1.2}.brand p{margin:0;font-size:.85rem;opacity:.75}
+.ctrl{display:flex;gap:.5rem}
+select,.btn{font:inherit;font-size:.9rem;color:#f5f8fa;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.4rem .9rem;cursor:pointer}
+select option{color:#1c2733}
+.btn:hover{background:rgba(255,255,255,.1)}
+select:focus-visible,.btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+main{max-width:1100px;margin:0 auto;padding:1.25rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.kpi{padding:.9rem 1.1rem;border-right:1px solid var(--line);display:flex;flex-direction:column}
+.kpi:last-child{border-right:0}.kpi strong{font-size:1.9rem;line-height:1.15}.kpi span{font-size:.88rem;color:var(--muted)}
+.block{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin-top:1rem;min-width:0}
+.block h2{font-size:1.05rem;margin:0 0 .2rem}.sub{margin:0 0 .75rem;font-size:.88rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1rem}.two .block{margin-top:1rem}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:.4rem 0 .6rem;font-size:.85rem;color:var(--muted)}
+.legend i,.dot{display:inline-block;width:.7rem;height:.7rem;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+.row{display:grid;grid-template-columns:minmax(120px,38%) 1fr 2.2rem;gap:.6rem;align-items:center;margin:.45rem 0;font-size:.92rem}
+.track{background:var(--bg);border-radius:6px;height:.9rem;overflow:hidden}.fill{height:100%;border-radius:6px}.row b{text-align:right}
+ol{margin:0;padding-left:1.2rem}ol li{margin:.5rem 0}ol small{display:block;color:var(--muted)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}
+.empty{color:var(--muted);font-size:.92rem;margin:.5rem 0}
+#status{max-width:1100px;margin:0 auto;padding:0 1.25rem 1.5rem;font-size:.85rem;color:var(--muted)}
+#login{min-height:100dvh;display:grid;place-items:center;padding:1rem}
+#login form{width:min(360px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.5rem;display:flex;flex-direction:column;gap:.4rem}
+#login h1{font-size:1.3rem;margin:0}#login p{margin:0 0 .6rem;color:var(--muted)}
+#login input{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;margin-bottom:.5rem}
+#login button{font:inherit;font-weight:700;background:var(--sun);color:#12263f;border:0;border-radius:8px;padding:.6rem;cursor:pointer}
+#login input:focus-visible,#login button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#login #login-msg{color:var(--mneg);min-height:1.4rem;margin:.4rem 0 0}
+body.locked .top,body.locked main,body.locked #status{display:none}
+body:not(.locked) #login{display:none}
+#login a{color:var(--muted);text-align:center;font-size:.9rem;margin-top:.4rem}
+</style>
+</head>
+<body class="locked">
+<section id="login"><form id="login-form"><h1>Painel de atendimento</h1><p>Acesso restrito à gerência.</p>
+<label for="user">Usuário</label><input id="user" autocomplete="username" required>
+<label for="pass">Senha</label><input id="pass" type="password" autocomplete="current-password" required>
+<button type="submit">Entrar</button><a href="/">Voltar ao chat</a><p id="login-msg" role="alert"></p></form></section>
+<header class="top">
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true" style="width:38px"><rect width="40" height="40" rx="10" fill="#1d3a5c"/><path d="M10 25a10 10 0 0 1 20 0z" fill="#f0b45a"/><path d="M6 25h28" stroke="#7fc4bf" stroke-width="2" stroke-linecap="round"/><path d="M11 30h18M16 34h8" stroke="#7fc4bf" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></svg>
+    <div><h1>Painel de atendimento</h1><p>Instituto Horizonte</p></div>
+  </div>
+  <div class="ctrl">
+    <label class="sr" for="days" style="position:absolute;left:-9999px">Período</label>
+    <select id="days"><option value="7">Últimos 7 dias</option><option value="30" selected>Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
+    <button class="btn" id="reload" type="button">Atualizar</button>
+    <a class="btn" href="/" style="text-decoration:none;display:inline-block">Ir para o chat</a>
+    <button class="btn" id="logout" type="button">Sair</button>
+  </div>
+</header>
+<main>
+  <section class="kpis" id="kpis" aria-label="Resumo"></section>
+  <section class="block">
+    <h2>Conversas por dia e sentimento</h2>
+    <div class="legend" id="legend"></div>
+    <svg id="chart" viewBox="0 0 720 240" role="img" aria-label="Conversas por dia, divididas por sentimento"></svg>
+  </section>
+  <div class="two">
+    <section class="block"><h2>Assuntos</h2><p class="sub">Tema principal de cada conversa.</p><div id="assuntos"></div></section>
+    <section class="block"><h2>Sentimento dos alunos</h2><p class="sub">Tom do aluno ao final da conversa.</p><div id="sentimentos"></div></section>
+  </div>
+  <div class="two">
+    <section class="block"><h2>Dúvidas sem resposta</h2><p class="sub">O que a base de conhecimento ainda não cobre.</p><ol id="lacunas"></ol></section>
+    <section class="block"><h2>Conversas recentes</h2><div class="scroll"><table id="recentes"></table></div></section>
+  </div>
+</main>
+<p id="status" role="status"></p>
+<script>
+(() => {
+  "use strict";
+  const API = location.protocol === "file:" ? "http://localhost:8000" : "";
+  const NS = "http://www.w3.org/2000/svg";
+  const $ = (s) => document.querySelector(s);
+  const SENT = [["positivo","Positivo","--pos"],["neutro","Neutro","--neu"],["negativo","Negativo","--neg"],
+                ["muito_negativo","Muito negativo","--mneg"],["sem_analise","Sem análise","--sem"]];
+  const ASS = {matricula:"Matrícula e documentos",financeiro:"Calendário e financeiro",
+               disciplinas:"Disciplinas e vida acadêmica",outro:"Outros e fora do escopo",sem_analise:"Sem análise"};
+  const ESP = {matricula:"Matrícula",financeiro:"Financeiro",disciplinas:"Disciplinas"};
+  const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x !== undefined) n.textContent = x; return n; };
+  const sv = (t, a = {}, x) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); if (x !== undefined) n.textContent = x; return n; };
+  const num = (v) => Number(v).toLocaleString("pt-BR");
+  const dm = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+  const when = (iso) => new Date(iso).toLocaleString("pt-BR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  const color = (v) => `var(${v})`;
+
+  function kpis(t) {
+    const box = $("#kpis"); box.replaceChildren();
+    [["Conversas",t.conversas],["Mensagens",t.mensagens],["Encaminhadas a humano",t.humano],
+     ["Dúvidas sem resposta",t.sem_resposta],["Falhas técnicas",t.erro_tecnico]].forEach(([l, v]) => {
+      const d = el("div", "kpi"); d.append(el("strong", "", num(v)), el("span", "", l)); box.append(d);
+    });
+  }
+
+  function chart(dias) {
+    const svg = $("#chart"); svg.replaceChildren();
+    const W = 720, H = 240, L = 32, B = 24, T = 8, R = 8, iw = W - L - R, ih = H - T - B;
+    const max = Math.max(...dias.map((d) => d.total), 0);
+    const top = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+    for (let k = 0; k <= 4; k++) {
+      const y = T + ih - (ih * k) / 4;
+      svg.append(sv("line", {x1:L, x2:W-R, y1:y, y2:y, stroke:"var(--line)"}), sv("text", {x:L-6, y:y+4, "text-anchor":"end"}, String((top * k) / 4)));
+    }
+    const bw = iw / dias.length, w = Math.max(2, bw * 0.68), step = Math.ceil(dias.length / 6);
+    dias.forEach((d, i) => {
+      const x = L + i * bw + (bw - w) / 2; let y = T + ih;
+      SENT.forEach(([k, nome, v]) => {
+        const n = d[k] || 0; if (!n) return;
+        const h = (ih * n) / top; y -= h;
+        const r = sv("rect", {x, y, width:w, height:h, fill:color(v)});
+        r.append(sv("title", {}, `${dm(d.dia)}: ${n} ${nome.toLowerCase()}`)); svg.append(r);
+      });
+      if (i % step === 0 || i === dias.length - 1) svg.append(sv("text", {x:x+w/2, y:H-6, "text-anchor":"middle"}, dm(d.dia)));
+    });
+    if (!max) svg.append(sv("text", {x:W/2, y:H/2, "text-anchor":"middle"}, "Nenhuma conversa neste período"));
+  }
+
+  function bars(box, items, total) {
+    box.replaceChildren();
+    if (!total) return box.append(el("p", "empty", "Sem dados neste período."));
+    items.filter((i) => i.n > 0).sort((a, b) => b.n - a.n).forEach((i) => {
+      const r = el("div", "row"), tr = el("div", "track"), f = el("div", "fill");
+      f.style.width = (100 * i.n / total) + "%"; f.style.background = color(i.cor); tr.append(f);
+      r.append(el("span", "", i.nome), tr, el("b", "", num(i.n))); box.append(r);
+    });
+  }
+
+  function lists(m) {
+    const ol = $("#lacunas"); ol.replaceChildren();
+    if (!m.lacunas.length) ol.replaceWith(Object.assign(el("p", "empty", "Nenhuma dúvida sem resposta registrada."), {id: "lacunas"}));
+    m.lacunas.forEach((l) => { const li = el("li", "", l.pergunta); li.append(el("small", "", `${ESP[l.especialista] || l.especialista} · ${when(l.quando)}`)); ol.append(li); });
+    const t = $("#recentes"); t.replaceChildren();
+    if (!m.recentes.length) return;
+    const head = el("tr"); ["Início","Assunto","Sentimento","Encaminhada"].forEach((h) => head.append(el("th", "", h)));
+    t.append(el("thead")); t.firstChild.append(head);
+    const tb = el("tbody");
+    m.recentes.forEach((c) => {
+      const s = SENT.find((x) => x[0] === c.sentimento) || SENT[4], tr = el("tr"), td = el("td");
+      const dot = el("i", "dot"); dot.style.background = color(s[2]); td.append(dot, s[1]);
+      tr.append(el("td", "", when(c.started_at)), el("td", "", ASS[c.assunto] || ASS.sem_analise), td, el("td", "", c.escalated ? "Sim" : "Não")); tb.append(tr);
+    });
+    t.append(tb);
+  }
+
+  async function load() {
+    if (!token) return;
+    const st = $("#status");
+    try {
+      const res = await fetch(`${API}/dashboard/metrics?days=${$("#days").value}`, {headers: {Authorization: "Bearer " + token}});
+      if (res.status === 401) return lock("Sessão expirada. Entre novamente.");
+      if (!res.ok) throw new Error(res.status);
+      const m = await res.json();
+      kpis(m.totais); chart(m.por_dia); lists(m);
+      const total = m.totais.conversas;
+      bars($("#assuntos"), Object.entries(ASS).map(([k, nome]) => ({nome, n: m.assuntos[k] || 0, cor: `--c-${k}`})), total);
+      bars($("#sentimentos"), SENT.map(([k, nome, cor]) => ({nome, n: m.sentimentos[k] || 0, cor})), total);
+      st.textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR") + ". Atualiza sozinho a cada 30 segundos.";
+    } catch (e) {
+      st.textContent = "Não consegui carregar os dados. Confira se a API está rodando e clique em Atualizar.";
+    }
+  }
+
+  $("#legend").append(...SENT.map(([, nome, v]) => { const s = el("span"); const i = el("i"); i.style.background = color(v); s.append(i, nome); return s; }));
+  $("#days").addEventListener("change", load);
+  $("#reload").addEventListener("click", load);
+  const KEY = "horizonte.token";
+  let token = null;
+  try { token = sessionStorage.getItem(KEY); } catch {}
+  const lock = (msg) => {
+    token = null; try { sessionStorage.removeItem(KEY); } catch {}
+    document.body.classList.add("locked"); $("#login-msg").textContent = msg || "";
+  };
+  $("#login-form").addEventListener("submit", async (e) => {
+    e.preventDefault(); const msg = $("#login-msg"); msg.textContent = "";
+    try {
+      const res = await fetch(`${API}/auth/login`, {method: "POST", headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({usuario: $("#user").value, senha: $("#pass").value})});
+      if (!res.ok) {
+        msg.textContent = res.status === 429 ? "Muitas tentativas. Aguarde um minuto."
+          : res.status === 503 ? "Login do painel não configurado no servidor." : "Usuário ou senha incorretos.";
+        return;
+      }
+      token = (await res.json()).token;
+      try { sessionStorage.setItem(KEY, token); } catch {}
+      $("#pass").value = ""; document.body.classList.remove("locked"); load();
+    } catch { msg.textContent = "Não consegui falar com o servidor."; }
+  });
+  $("#logout").addEventListener("click", () => lock());
+  setInterval(load, 30000);
+  if (token) { document.body.classList.remove("locked"); load(); } else lock();
+})();
+</script>
+</body>
+</html>

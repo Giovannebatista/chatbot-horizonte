@@ -1,0 +1,14 @@
+[
+  {"especialista": "matricula", "categoria": "rematricula", "pergunta": "Como faço a rematrícula?",
+   "resposta": "[EXEMPLO] A rematrícula é feita pelo Portal do Aluno, menu Secretaria > Rematrícula, dentro do prazo do calendário. Não pode haver pendência financeira."},
+  {"especialista": "matricula", "categoria": "documentos", "pergunta": "Como peço a declaração de matrícula?",
+   "resposta": "[EXEMPLO] Pelo Portal do Aluno em Secretaria > Documentos. A declaração fica disponível em até 2 dias úteis."},
+  {"especialista": "financeiro", "categoria": "calendario", "pergunta": "Quando começam as provas finais?",
+   "resposta": "[EXEMPLO] As provas finais do semestre ocorrem na semana de 8 a 12 de dezembro."},
+  {"especialista": "financeiro", "categoria": "boleto", "pergunta": "Como emito a segunda via do boleto?",
+   "resposta": "[EXEMPLO] No Portal do Aluno em Financeiro > Boletos, ou pela Central Financeira."},
+  {"especialista": "disciplinas", "categoria": "complementares", "pergunta": "Quantas horas complementares preciso?",
+   "resposta": "[EXEMPLO] A graduação exige 120 horas de atividades complementares, comprovadas no Portal do Aluno."},
+  {"especialista": "disciplinas", "categoria": "frequencia", "pergunta": "Como funciona a reprovação por falta?",
+   "resposta": "[EXEMPLO] É exigida frequência mínima de 75% em cada disciplina; abaixo disso há reprovação por falta."}
+]
