@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 from uuid import UUID
 
@@ -68,7 +69,10 @@ def chat(req: ChatRequest, background: BackgroundTasks):
     escalated = reply.handoff in (HANDOFF_HUMANO, HANDOFF_SEM_RESPOSTA)
 
     repository.add_message(conv_id, "assistant", reply.text, reply.agent)
-    background.add_task(analyze_conversation, conv_id)
+    if os.getenv("VERCEL"):
+        analyze_conversation(conv_id)
+    else:
+        background.add_task(analyze_conversation, conv_id)
 
     return ChatResponse(conversation_id=conv_id, reply=reply.text, agent=reply.agent,
                         escalated=escalated, handoff=reply.handoff)
@@ -94,6 +98,8 @@ def dashboard_metrics(days: int = Query(30, ge=1, le=90), _: str = Depends(auth.
 
 
 # Chat web: servido pela própria API em http://localhost:8000/ (deve ser o último registro de rota)
-FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
-if FRONTEND_DIR.exists():
-    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+# Páginas em public/. Local e Docker: a API serve a pasta.
+# Na Vercel, a plataforma serve public/ pela CDN
+PUBLIC_DIR = Path(__file__).resolve().parent.parent / "public"
+if PUBLIC_DIR.exists() and not os.getenv("VERCEL"):
+    app.mount("/", StaticFiles(directory=PUBLIC_DIR, html=True), name="public")
