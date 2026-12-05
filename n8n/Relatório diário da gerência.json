@@ -1,0 +1,174 @@
+{
+  "name": "Relatório diário da gerência",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a8f0ebc1-931e-4910-ae4c-acd5885f76f7",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://chatbot-horizonte.vercel.app/auth/login",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "df40ce5e-5062-4831-8f74-060185a8a595",
+      "name": "HTTP Request (Login)",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "STe4EhTkkUkXczTc",
+          "name": "Login gerencia Horizonte"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://chatbot-horizonte.vercel.app/dashboard/metrics",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "days",
+              "value": "7"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "252b4bdc-ef19-4190-a7e1-f5d217774bbf",
+      "name": "HTTP Request (Métricas)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $input.first().json;\nconst t = m.totais;\nconst assuntos = {matricula: \"Matrícula e documentos\", financeiro: \"Calendário e financeiro\",\n  disciplinas: \"Disciplinas e vida acadêmica\", outro: \"Outros\", sem_analise: \"Sem análise\"};\nconst sentimentos = {positivo: \"Positivo\", neutro: \"Neutro\", negativo: \"Negativo\",\n  muito_negativo: \"Muito negativo\", sem_analise: \"Sem análise\"};\nconst lista = (obj, nomes) => Object.entries(obj)\n  .sort((a, b) => b[1] - a[1])\n  .map(([k, v]) => `- ${nomes[k] || k}: ${v}`).join(\"\\n\") || \"- sem dados\";\nconst lacunas = m.lacunas.length\n  ? m.lacunas.map(l => `- ${l.pergunta} (${l.especialista})`).join(\"\\n\")\n  : \"- Nenhuma dúvida sem resposta.\";\n\nconst texto = [\n  `Resumo do atendimento: últimos ${m.periodo_dias} dias`,\n  ``,\n  `Conversas: ${t.conversas} | Mensagens: ${t.mensagens}`,\n  `Encaminhadas a humano: ${t.humano} | Sem resposta: ${t.sem_resposta} | Falhas técnicas: ${t.erro_tecnico}`,\n  ``,\n  `Assuntos:`, lista(m.assuntos, assuntos),\n  ``,\n  `Sentimento:`, lista(m.sentimentos, sentimentos),\n  ``,\n  `O que a base ainda não cobre:`, lacunas,\n].join(\"\\n\");\n\nreturn [{ json: { texto } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "d38cc24f-e45b-4be7-be20-4dedb819ed57",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "chatId": "9283667070",
+        "text": "={{ $json.texto }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "089825a1-f93e-498a-92b6-8ea4c02ee39c",
+      "name": "Send a text message",
+      "webhookId": "1787b2a1-d608-4cc8-8bd7-06448d181340",
+      "credentials": {
+        "telegramApi": {
+          "id": "Ft2xwF3ykzfKP0R6",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Login)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Login)": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request (Métricas)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request (Métricas)": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d2d87b70-6096-4f06-89c9-a7276b3ad7f1",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c6c679030905fbdefaf3512a9e2b9f79cf4c0b28b9fe34e6dacfe4832a2c6d8b"
+  },
+  "nodeGroups": [],
+  "id": "udMsdYuw2kKdhkCD",
+  "tags": []
+}

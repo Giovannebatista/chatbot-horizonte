@@ -6,6 +6,10 @@ Projeto final da disciplina de Inteligência Artificial (Projeto de Extensão: I
 **Autor:** Giovanne Batista da Silva.
 O Instituto Horizonte é um **case fictício**: os dados da base de conhecimento são sintéticos e não devem ser usados como informação real de nenhuma instituição.
 
+## Demonstração online
+
+- **Chat do aluno:** chatbot-horizonte.vercel.app
+
 ## O que o projeto entrega
 
 - **Chat web** (`/`): o aluno conversa livremente, sem login, com histórico mantido entre mensagens.
@@ -18,7 +22,8 @@ O Instituto Horizonte é um **case fictício**: os dados da base de conhecimento
 - **Análise de cada conversa**: assunto e sentimento salvos no banco.
 - **Dashboard da gerência** (`/dashboard.html`): conversas por dia, assuntos, sentimento ao longo do tempo, dúvidas sem resposta e conversas recentes. Exige login.
 - **Resiliência**: retry e modelo reserva quando o provedor de IA falha.
-- **Testes automatizados** (pytest) e empacotamento com Docker.
+- **Automação com n8n**: relatório diário da gerência enviado pelo Telegram (opcional).
+- **Testes automatizados** (pytest), empacotamento com Docker e publicação na Vercel.
 
 ## Arquitetura
 
@@ -48,13 +53,14 @@ Decisões principais:
 ```
 chatbot-horizonte/
 ├── app/
-│   ├── main.py              # rotas da API e servidor do frontend
+│   ├── main.py              # rotas da API e servidor das páginas (public/)
 │   ├── auth.py              # login da gerência (token assinado)
 │   ├── config.py            # configurações lidas do .env
 │   ├── agents/              # generalista.py, base.py e os 3 especialistas
 │   ├── services/            # llm.py (retry e reserva), knowledge.py, analysis.py, metrics.py
 │   └── db/                  # supabase.py, repository.py, schema.sql, migrations/
-├── frontend/                # index.html (chat) e dashboard.html (gerência)
+├── public/                  # index.html (chat) e dashboard.html (gerência)
+├── n8n/                     # fluxo do relatório diário (exportado do n8n)
 ├── scripts/seed_knowledge.py
 ├── data/knowledge_sample.json
 ├── tests/                   # testes automatizados
@@ -175,10 +181,49 @@ Os testes não usam rede nem chaves reais. Cobrem retry e modelo reserva, classi
 - O dashboard exige login: token assinado (HMAC-SHA256) com validade de 8 horas e bloqueio após 5 tentativas erradas por minuto.
 - Nenhum dado real de aluno foi usado; o case é fictício.
 
-## Publicação para demonstração
+## Publicação
 
-- **Túnel temporário (sem conta):** com a aplicação rodando, `cloudflared tunnel --url http://localhost:8000` gera um link público que dura enquanto o comando estiver aberto.
-- **Hospedagem:** o `Dockerfile` permite publicar em serviços como o Render. Nesse caso, a porta deve vir da variável `PORT` do serviço, e as variáveis do `.env` são cadastradas no painel dele.
+### Vercel (versão online)
+
+1. Suba o projeto para o GitHub. O `.env`, o `.venv` e o `venv` **não** podem ir junto.
+2. Na [Vercel](https://vercel.com), use **Add New > Project** e importe o repositório. O framework é detectado (FastAPI); deixe os comandos de build em branco.
+3. Cadastre em **Environment Variables** as mesmas variáveis do `.env`.
+4. Clique em **Deploy**. Cada novo `git push` publica de novo.
+
+Particularidades do ambiente serverless, já tratadas no código:
+
+- As páginas ficam na pasta `public/`, que a Vercel serve pela própria rede de entrega. Localmente (e no Docker) a API continua servindo essa pasta.
+- Com a variável `VERCEL` presente, a análise de assunto e sentimento roda **antes** de responder, porque trabalho feito depois da resposta pode ser interrompido. Cada resposta fica alguns segundos mais lenta.
+- O bloqueio de tentativas de login fica na memória de cada instância e não vale entre instâncias.
+
+### Túnel temporário (demonstração, sem conta)
+
+Com a aplicação rodando na sua máquina, `cloudflared tunnel --url http://localhost:8000` gera um link público que dura enquanto o comando estiver aberto.
+
+### Outras hospedagens
+
+O `Dockerfile` permite publicar em serviços como o Render. Nesse caso, a porta deve vir da variável `PORT` do serviço, e as variáveis do `.env` são cadastradas no painel dele.
+
+## Automação com n8n (opcional)
+
+O atendimento ao aluno roda inteiro no backend. O n8n é usado só como camada de automação em volta da API: o fluxo `n8n/relatorio-diario.json` envia à gerência, todo dia às 8h, um resumo das métricas.
+
+**Nós do fluxo:** agendamento diário, login (`POST /auth/login`), métricas (`GET /dashboard/metrics?days=7`), montagem do texto (Code) e envio pelo Telegram.
+
+Como usar:
+
+1. Suba o n8n com Docker:
+   ```
+   docker volume create n8n_data
+   docker run -it --rm --name n8n -p 5678:5678 \
+     -e GENERIC_TIMEZONE=America/Fortaleza -e TZ=America/Fortaleza \
+     -v n8n_data:/home/node/.n8n docker.n8n.io/n8nio/n8n
+   ```
+2. Abra http://localhost:5678, crie a conta e importe o arquivo (menu do fluxo > **Import from file**).
+3. Recrie as credenciais, que não vão no arquivo: o usuário e a senha da gerência (Custom Auth, no nó de login) e o token de um bot do Telegram (criado pelo @BotFather), mais o Chat ID de destino.
+4. Troque a URL dos nós pelo endereço da sua API e ative o fluxo.
+
+O n8n roda localmente, então o relatório só é enviado enquanto ele estiver ligado no horário agendado.
 
 ## Limitações conhecidas
 
@@ -187,6 +232,8 @@ Os testes não usam rede nem chaves reais. Cobrem retry e modelo reserva, classi
 - O canal é apenas web; não há integração com WhatsApp.
 - O encaminhamento a humano é apenas registrado no banco: não há fila de atendimento nem notificação.
 - Existe um único usuário de gerência, definido no `.env`.
+- Na Vercel, o bloqueio de tentativas de login não vale entre instâncias.
+- O fluxo do n8n roda localmente e só dispara com o n8n ligado.
 - A análise de sentimento é feita por LLM e não foi validada contra avaliação humana.
 - O dashboard lê até 1000 registros por consulta.
 
